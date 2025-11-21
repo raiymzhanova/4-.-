@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Список Задач{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">📋 Список Задач</h2>
+
+<form method="get" class="mb-4 p-3 border rounded bg-light">
+    <div class="row g-3 align-items-end">
+        <div class="col-md-5">
+            <label for="category-select" class="form-label">Фильтр по категории:</label>
+            <select class="form-select" id="category-select" name="category">
+                <option value="">Все категории</option>
+                {% for category in categories %}
+                    <option value="{{ category.id }}" {% if category.id|stringformat:"s" == selected_category %}selected{% endif %}>
+                        {{ category.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <div class="col-md-5">
+            <label for="search-input" class="form-label">Поиск по названию:</label>
+            <input type="text" class="form-control" id="search-input" name="q" placeholder="Введите название задачи" value="{{ search_query }}">
+        </div>
+
+        <div class="col-md-2 d-flex">
+            <button type="submit" class="btn btn-primary me-2">Применить</button>
+            <a href="{% url 'task_list' %}" class="btn btn-secondary">Сбросить</a>
+        </div>
+    </div>
+</form>
+
+{% if tasks %}
+    <ul class="list-group">
+        {% for task in tasks %}
+        <li class="list-group-item d-flex justify-content-between align-items-start">
+            <div class="ms-2 me-auto">
+                <div class="fw-bold">
+                    <a href="{% url 'task_detail' task.pk %}">{{ task.title }}</a>
+                </div>
+                <small class="text-muted">Создано: {{ task.created_at|date:"d.m.Y H:i" }}</small>
+            </div>
+            <span class="badge bg-info text-dark rounded-pill">{{ task.category.name }}</span>
+        </li>
+        {% endfor %}
+    </ul>
+{% else %}
+    <div class="alert alert-warning" role="alert">
+        Задачи не найдены!
+    </div>
+{% endif %}
+{% endblock %}
